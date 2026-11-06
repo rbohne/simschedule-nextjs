@@ -5,8 +5,8 @@ import { createClient, getStoredSession, supabaseUrl, supabaseAnonKey } from "@/
 import { useRouter } from "next/navigation";
 import type { Booking } from "@/types/database";
 
-// MST is UTC-7
-const MST_OFFSET = -7;
+// Alberta is on permanent UTC-6 (no more DST changes)
+const MST_OFFSET = -6;
 
 function convertToMST(date: Date): Date {
   const utc = date.getTime() + date.getTimezoneOffset() * 60000;
@@ -104,7 +104,7 @@ export default function BookingsReportPage() {
 
     // Convert to MST time (the dates are already in MST from user's perspective)
     // We need to get UTC timestamps that represent MST midnight and end-of-day
-    const mstOffset = MST_OFFSET * 60; // -420 minutes
+    const mstOffset = MST_OFFSET * 60; // -360 minutes
     const startUTC = new Date(startDateObj.getTime() - (mstOffset * 60000));
     const endUTC = new Date(endDateObj.getTime() - (mstOffset * 60000));
 

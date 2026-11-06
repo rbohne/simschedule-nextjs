@@ -1,5 +1,10 @@
 import nodemailer from 'nodemailer';
 
+// Alberta is on permanent UTC-6 (no more DST changes). Use a fixed offset rather than
+// 'America/Edmonton' because the server's timezone data may not know about the change yet.
+// Note: Etc/GMT zones have inverted signs, so Etc/GMT+6 means UTC-6.
+const ALBERTA_TIME_ZONE = 'Etc/GMT+6';
+
 // Create reusable transporter
 const transporter = nodemailer.createTransport({
   host: process.env.EMAIL_HOST,
@@ -41,21 +46,21 @@ export async function sendBookingConfirmation(data: BookingEmailData): Promise<b
       year: 'numeric',
       month: 'long',
       day: 'numeric',
-      timeZone: 'America/Denver', // MST/MDT
+      timeZone: ALBERTA_TIME_ZONE,
     });
 
     const formattedStartTime = startDate.toLocaleTimeString('en-US', {
       hour: 'numeric',
       minute: '2-digit',
       hour12: true,
-      timeZone: 'America/Denver', // MST/MDT
+      timeZone: ALBERTA_TIME_ZONE,
     });
 
     const formattedEndTime = endDate.toLocaleTimeString('en-US', {
       hour: 'numeric',
       minute: '2-digit',
       hour12: true,
-      timeZone: 'America/Denver', // MST/MDT
+      timeZone: ALBERTA_TIME_ZONE,
     });
 
     const simulatorName = simulator.charAt(0).toUpperCase() + simulator.slice(1);
@@ -260,14 +265,14 @@ export async function sendMembershipInquiryNotification(data: MembershipInquiryE
       year: 'numeric',
       month: 'long',
       day: 'numeric',
-      timeZone: 'America/Denver', // MST/MDT
+      timeZone: ALBERTA_TIME_ZONE,
     });
 
     const formattedTime = submittedDate.toLocaleTimeString('en-US', {
       hour: 'numeric',
       minute: '2-digit',
       hour12: true,
-      timeZone: 'America/Denver', // MST/MDT
+      timeZone: ALBERTA_TIME_ZONE,
     });
 
     // Email content for admins

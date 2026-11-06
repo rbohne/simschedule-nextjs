@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import type { Simulator, Booking } from "@/types/database";
 
-// MST is UTC-7
-const MST_OFFSET = -7;
+// Alberta is on permanent UTC-6 (no more DST changes)
+const MST_OFFSET = -6;
 
 function convertToMST(date: Date): Date {
   const utc = date.getTime() + date.getTimezoneOffset() * 60000;

@@ -15,19 +15,19 @@ export async function GET(request: Request) {
   // Use admin client to bypass RLS for public display
   const supabase = createAdminSupabaseClient()
 
-  // The date parameter is in MST (e.g., 2025-11-21T07:00:00.000Z represents midnight MST)
-  // We need to convert MST day boundaries to UTC for the database query
-  // MST is UTC-7, so midnight MST = 7:00 UTC same day
-  // and 11:59:59 PM MST = 6:59:59 UTC next day
+  // The date parameter is in Alberta time (e.g., 2026-11-21T06:00:00.000Z represents local midnight)
+  // We need to convert local day boundaries to UTC for the database query
+  // Alberta is on permanent UTC-6, so local midnight = 6:00 UTC same day
+  // and 11:59:59 PM local = 5:59:59 UTC next day
   const startOfDay = new Date(date)
   startOfDay.setHours(0, 0, 0, 0)
-  // Add 7 hours to get UTC time for midnight MST
-  const startOfDayUTC = new Date(startOfDay.getTime() + (7 * 3600000))
+  // Add 6 hours to get UTC time for local midnight
+  const startOfDayUTC = new Date(startOfDay.getTime() + (6 * 3600000))
 
   const endOfDay = new Date(date)
   endOfDay.setHours(23, 59, 59, 999)
-  // Add 7 hours to get UTC time for end of day MST
-  const endOfDayUTC = new Date(endOfDay.getTime() + (7 * 3600000))
+  // Add 6 hours to get UTC time for local end of day
+  const endOfDayUTC = new Date(endOfDay.getTime() + (6 * 3600000))
 
   console.log('[Display API] Querying with UTC times:', {
     startOfDayUTC: startOfDayUTC.toISOString(),
