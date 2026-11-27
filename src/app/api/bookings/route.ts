@@ -70,11 +70,17 @@ export async function POST(request: Request) {
   // Check if user is admin
   const { data: profile } = await supabase
     .from('profiles')
-    .select('role')
+    .select('role, active_until')
     .eq('id', user.id)
     .single()
 
   const isAdmin = profile?.role === 'admin'
+
+  // Expired members can't book
+  if (!isAdmin && profile?.active_until && new Date(profile.active_until) <= new Date()) {
+    console.log('[Booking API] Membership expired:', { userId: user.id, active_until: profile.active_until })
+    return NextResponse.json({ error: 'Your membership has expired. Please renew to continue booking.' }, { status: 403 })
+  }
 
   console.log('[Booking API] User profile check:', {
     userId: user.id,

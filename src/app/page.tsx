@@ -611,6 +611,45 @@ export default function Home() {
                 Select a simulator to view and book your time slots
               </p>
 
+              {/* Membership Expiring Soon - countdown for the last 30 days */}
+              {userProfile?.role !== "admin" && userProfile?.active_until && (() => {
+                const activeUntil = new Date(userProfile.active_until);
+                const msRemaining = activeUntil.getTime() - Date.now();
+                const daysRemaining = Math.ceil(msRemaining / (1000 * 60 * 60 * 24));
+                if (msRemaining <= 0 || daysRemaining > 30) return null;
+
+                const urgent = daysRemaining <= 7;
+                const expiryDate = activeUntil.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
+                return (
+                  <div className={`mb-10 rounded-xl border-2 p-6 sm:p-8 text-center shadow-2xl ${
+                    urgent
+                      ? "bg-red-900/60 border-red-500 animate-pulse"
+                      : "bg-yellow-900/50 border-yellow-500"
+                  }`}>
+                    <div className="text-5xl mb-3">{urgent ? "🚨" : "⏳"}</div>
+                    <h2 className={`text-2xl sm:text-3xl font-bold mb-2 ${urgent ? "text-red-100" : "text-yellow-100"}`}>
+                      Your Membership Is Expiring Soon
+                    </h2>
+                    <p className={`text-6xl sm:text-7xl font-extrabold my-4 ${urgent ? "text-red-200" : "text-yellow-200"}`}>
+                      {daysRemaining}
+                      <span className="block text-2xl sm:text-3xl font-bold mt-1">
+                        day{daysRemaining !== 1 ? "s" : ""} left
+                      </span>
+                    </p>
+                    <p className="text-lg text-gray-100 mb-4">
+                      Your membership expires on <span className="font-bold">{expiryDate}</span>.
+                    </p>
+                    <p className="text-gray-200 leading-relaxed">
+                      To renew, e-transfer <span className="font-bold">$420</span> (includes GST) to{" "}
+                      <span className="font-bold break-all">golfthecave@gmail.com</span>.
+                      <br />
+                      This notice will go away once your renewal has been processed.
+                    </p>
+                  </div>
+                );
+              })()}
+
               {userProfile?.restricted ? (
                 <div className="mt-12 bg-red-900/40 border border-red-600 rounded-lg p-8 text-center max-w-2xl mx-auto">
                   <div className="text-5xl mb-4">⚠️</div>
